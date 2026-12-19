@@ -1,0 +1,72 @@
+@font-face { font-family: Bodoni; src: url('/polices/bodoni-moda-latin-400-normal.woff2'); font-display: swap; }
+@font-face { font-family: Bodoni; src: url('/polices/bodoni-moda-latin-400-italic.woff2'); font-style: italic; font-display: swap; }
+@font-face { font-family: Sans; src: url('/polices/instrument-sans-latin-400-normal.woff2'); font-display: swap; }
+@font-face { font-family: Plume; src: url('/polices/pinyon-script-latin-400-normal.woff2'); font-display: swap; }
+
+:root { --nuit: #0d0405; --brun: #310e10; --rouge: #74070e; --vanille: #f4e3b2; --cendre: #947268; --or: #b08d57; --bord: max(22px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; }
+html { background: var(--nuit); color: var(--vanille); font-family: Bodoni, Georgia, serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: hidden; }
+[hidden] { display: none !important; }
+#scene, #voile { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; }
+#scene { opacity: 0; }
+/* Le voile garde le texte lisible sur le décor */
+#voile { opacity: 0; background: linear-gradient(to top, rgb(13 4 5 / .96) 12%, rgb(13 4 5 / .78) 30%, transparent 48%); }
+
+#invitation { position: fixed; inset: 0; margin: auto; width: min(86vw, 380px); height: fit-content; padding: 44px 30px 34px; display: grid; gap: 18px; background: var(--brun); border: 1px solid var(--or); outline: 1px solid rgb(176 141 87 / .35); outline-offset: -9px; transition: opacity .8s; }
+#invitation > label:first-child { font-size: 1.5rem; text-align: center; }
+#invitation input[type=password] { width: 100%; padding: 12px 2px; font: 1.1rem Sans, sans-serif; text-align: center; color: var(--vanille); background: none; border: 0; border-bottom: 1px solid var(--or); border-radius: 0; }
+#invitation button { padding: 13px; font: 1.05rem Bodoni, serif; color: var(--vanille); background: var(--rouge); border: 0; cursor: pointer; }
+#invitation button:disabled { opacity: .55; }
+.souvenir { display: flex; align-items: center; gap: 10px; font: .86rem/1.4 Sans, sans-serif; }
+.souvenir input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--or); border-radius: 0; }
+.souvenir input:checked { background: var(--vanille); box-shadow: inset 0 0 0 4px var(--brun); }
+#choix { position: fixed; inset: 0; margin: auto; width: min(86vw, 380px); height: fit-content; display: grid; gap: 14px; }
+#choix button { padding: 26px; font: 1.45rem Bodoni, serif; color: var(--vanille); background: var(--brun); border: 1px solid var(--or); border-radius: 0; cursor: pointer; }
+#retour { position: fixed; z-index: 1; top: max(10px, env(safe-area-inset-top)); right: var(--bord); padding: 12px 0; font: .84rem Sans, sans-serif; color: var(--vanille); background: none; border: 0; cursor: pointer; }
+#message { min-height: 1.4em; margin: 0; font: .9rem/1.4 Sans, sans-serif; text-align: center; }
+:focus-visible { outline: 2px solid var(--vanille); outline-offset: 3px; }
+
+#chargement { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; font-size: 1.1rem; text-align: center; }
+#chargement i { display: block; width: 150px; height: 1px; background: var(--or); transform: scaleX(var(--part, 0)); transition: transform .4s; }
+
+.fixe { position: fixed; visibility: hidden; opacity: 0; margin: 0; }
+.titre { left: var(--bord); right: var(--bord); bottom: max(7svh, 36px); text-align: center; }
+.titre h1 { margin: 0; font-weight: 400; font-size: clamp(2.5rem, 12vw, 5.6rem); line-height: 1; letter-spacing: -.01em; }
+.titre p { margin: 12px 0 0; font: .95rem Sans, sans-serif; }
+.titre .surnom { margin: 10px 0 0; font: clamp(2rem, 9vw, 3.4rem)/1.1 Plume, cursive; color: #d9bd86; }
+.phrase { left: var(--bord); right: var(--bord); bottom: max(6svh, 34px); min-height: 25svh; max-width: 32em; font-size: clamp(1.22rem, 5.3vw, 1.62rem); line-height: 1.36; text-wrap: pretty; }
+/* La fin : une ligne à la fois, seule au-dessus de la bougie */
+.ligne { left: var(--bord); right: var(--bord); top: 36%; transform: translateY(-50%); margin: 0 auto; max-width: 19em; text-align: center; font-size: clamp(1.5rem, 6.6vw, 2.7rem); line-height: 1.5; text-wrap: balance; }
+.place { display: inline-grid; align-items: baseline; justify-items: center; width: 1.75em; }
+.place > * { grid-area: 1 / 1; }
+.nouveau { width: 1.75em; overflow: visible; font-family: Plume, cursive; fill: #d9b872; }
+.derniere { left: var(--bord); right: var(--bord); bottom: max(5svh, 28px); text-align: center; font: .78rem/1.5 Sans, sans-serif; text-wrap: balance; }
+.coin { top: max(20px, env(safe-area-inset-top)); display: flex; justify-content: space-between; left: var(--bord); right: var(--bord); font: .84rem Sans, sans-serif; }
+.date { top: max(20px, env(safe-area-inset-top)); left: var(--bord); font: .84rem Sans, sans-serif; }
+
+@media (min-aspect-ratio: 9/10) {
+  #voile { background: linear-gradient(to left, rgb(13 4 5 / .94) 22%, rgb(13 4 5 / .72) 42%, transparent 60%); }
+  .phrase { left: auto; right: 7vw; bottom: auto; top: 50%; width: 35vw; min-height: 0; transform: translateY(-50%); font-size: clamp(1.1rem, min(2.35vw, 5.4vh), 2.3rem); }
+  .titre h1 { font-size: clamp(2rem, min(7vw, 13vh), 6rem); }
+  .titre .surnom { font-size: clamp(1.5rem, min(4vw, 8vh), 3.4rem); }
+  .titre { left: auto; right: 7vw; width: 40vw; top: 50%; bottom: auto; transform: translateY(-50%); }
+}
+
+/* Version simple : les mêmes textes et photos, l'un après l'autre, en fondu */
+.simple #scene, .simple #voile { display: none; }
+.simple .fixe { position: static; visibility: visible; opacity: 1; transform: none; width: auto; min-height: 0; max-width: 32em; }
+.simple .etape { min-height: 100svh; padding: 9svh var(--bord); display: grid; place-content: center; justify-items: center; gap: 26px; opacity: 0; transition: opacity 1.4s; }
+.simple .etape.vue { opacity: 1; }
+.simple .etape img { max-width: 100%; max-height: 58svh; border: 5px solid #6f5833; }
+.simple .coin { gap: 24px; }
+.simple .etape img { width: auto; height: auto; }
+.simple .ligne { max-width: 19em; }
+.simple .ancien { transition: opacity 1.4s 2.2s; }
+.simple .nouveau { opacity: 0; transition: opacity 1.8s 3.4s; }
+.simple .nouveau path { stroke-dasharray: none; }
+.simple .vue .ancien { opacity: 0; }
+.simple .vue .nouveau { opacity: 1; }
+.simple .cadres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: min(88vw, 560px); }
+.simple .etape .cadres img { width: 100%; height: 100%; max-height: none; aspect-ratio: 1; object-fit: cover; border-width: 2px; }
+.simple .etape .cadres .grand { grid-area: 2 / 2 / span 2 / span 2; border-width: 4px; }

@@ -1,0 +1,22 @@
+# Photos et sources privees
+photos-originales/
+photos-travail/
+rapport-photos/
+prive/
+captures/
+/modeles/
+*.zip
+Inspirations*/
+inspirations*/
+PROMPT_MUSEE.md
+
+# Secrets
+.env
+.env.*
+mot-de-passe*
+
+# Outils
+node_modules/
+dist/
+.claude/
+*.log
