@@ -1,8 +1,8 @@
 # Visite
 
-Une visite en 3D dans le navigateur, faite avec Vite, Three.js et GSAP.
+Un petit site éditorial, fait avec Vite, sans autre bibliothèque.
 
-Les contenus sont chiffrés (AES-GCM, clé dérivée par PBKDF2) et s'ouvrent avec un mot de passe, directement dans le navigateur.
+Les contenus sont chiffrés (AES-GCM, clé dérivée par PBKDF2) et s'ouvrent dans le navigateur avec la clé contenue dans le lien d'invitation.
 
 ```
 npm install

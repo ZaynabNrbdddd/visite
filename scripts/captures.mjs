@@ -1,51 +1,70 @@
-// Fait la visite dans un vrai navigateur et garde une capture de chaque moment.
-// Usage : node scripts/captures.mjs mobile|ordinateur [url]
+// Parcourt la page dans un vrai navigateur et garde une capture de chaque moment.
+// Usage : node scripts/captures.mjs mobile|ordinateur|petit [url]
 import { chromium } from 'playwright';
-import { readFile } from 'node:fs/promises';
-import { textes } from '../prive/textes.js';
+import { cle } from './cle.mjs';
 
 const [format = 'mobile', url = 'http://localhost:5199/'] = process.argv.slice(2);
-const mobile = format === 'mobile';
-const navigateur = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
-const contexte = await navigateur.newContext(mobile
-  ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
-  : { viewport: { width: 1440, height: 900 } });
+const navigateur = await chromium.launch({ channel: 'chrome' });
+const contexte = await navigateur.newContext({
+  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  petit: { viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  ordinateur: { viewport: { width: 1440, height: 900 } },
+}[format]);
 const page = await contexte.newPage();
 const erreurs = [];
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && erreurs.push(m.text().slice(0, 300)));
 page.on('pageerror', (e) => erreurs.push(`ERREUR ${e.message}`));
-
-await page.goto(url);
-await page.locator('#invitation').waitFor();
-const avant = await page.evaluate(() => document.documentElement.outerHTML);
-await page.screenshot({ path: `captures/${format}-00-invitation.png` });
-await page.fill('#mot', 'mauvais mot de passe test');
-await page.click('#invitation button');
-await page.getByText('Mot de passe incorrect.').waitFor();
-await page.fill('#mot', (await readFile('prive/mot-de-passe.txt', 'utf8')).trim());
-await page.click('#invitation button');
-await page.waitForFunction(() => window.__visite, null, { timeout: 60000 });
-
-// Chaque tableau et chaque trajet ont un repère sur la ligne de temps
-const choisis = process.argv[4] ? new RegExp(process.argv[4]) : /./;
-const reperes = await page.evaluate(() => window.__visite.ligne().labels);
-const moments = [['entree-1verre', 0], ['entree-2dissipe', 1], ['entree-3titre', 2.4], ['entree-4envol', 3.9], ['entree-5rideaux', 4.9], ...Object.entries(reperes).sort((x, y) => x[1] - y[1])].filter(([nom]) => choisis.test(nom));
-const rendus = {};
-for (const [nom, t] of moments) {
-  await page.evaluate((v) => { const l = window.__visite.ligne(); scrollTo(0, (v / l.duration()) * (document.documentElement.scrollHeight - innerHeight)); }, t);
-  await page.waitForFunction((v) => {
-    const { ligne, etat, salles } = window.__visite;
-    return Math.abs(ligne().time() - v) < 0.02 && salles[etat.salle].scene && salles[etat.salle].apparition === 1;
-  }, t, { timeout: 20000 });
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await page.screenshot({ path: `captures/${format}-${nom}.png` });
-  rendus[nom] = await page.evaluate(() => { const { calls, triangles } = window.__visite.rendu.info.render; return `${calls} / ${triangles}`; });
+let n = 0;
+const capturer = (nom) => page.screenshot({ path: `captures/musee-${format}-${String(n++).padStart(2, '0')}-${nom}.png` });
+// Plus rien ne bouge, et les photos à l'écran sont chargées
+const repos = async () => {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
+  await page.waitForFunction(() => !document.querySelector('#page').hasAttribute('data-bouge') && document.getAnimations().length === 0 && [...document.querySelectorAll('.tirage img')].every((i) => { const r = i.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight || i.naturalWidth; }), null, { timeout: 20000 });
+};
+const pause = (ms) => page.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), ms);
+await page.goto(url + await cle());
+await page.locator('.billet.la').waitFor();
+await pause(1500);
+await capturer('billet');
+await page.locator('.dechire').waitFor();
+await pause(330);
+await capturer('dechire');
+await page.locator('#entree.ouvert').waitFor();
+await pause(800);
+await capturer('rideau');
+await page.locator('#entree').waitFor({ state: 'detached' });
+await repos();
+await capturer('accueil');
+await page.evaluate(() => scrollTo(0, document.querySelector('.accueil').offsetHeight - innerHeight));
+await repos();
+await capturer('approche');
+await page.evaluate(() => document.querySelector('.plan').scrollIntoView({ block: 'center' }));
+await repos();
+await capturer('plan');
+for (let c = 0; c < 5; c++) {
+  for (const [nom, p] of [['lettre', 0], ['zoom', 0.3], ['photo', 0.64], ['tirage', 0.84], ['table', 1]]) {
+    if (c > 1 && nom !== 'lettre' && nom !== 'table') continue;
+    await page.evaluate(([c, p]) => { const e = document.querySelectorAll('.porte')[c]; scrollTo(0, e.getBoundingClientRect().top + scrollY + (e.offsetHeight - e.querySelector('.scene').offsetHeight) * p); }, [c, p]);
+    await repos();
+    await capturer(`${c + 1}-${nom}`);
+  }
+  await page.locator('.porte .tirage').nth(c).click();
+  await repos();
+  await capturer(`${c + 1}-dos`);
+  const autres = page.locator('.chapitre').nth(c).locator('.table .tirage');
+  for (let i = 0; i < await autres.count(); i += format === 'ordinateur' ? 3 : 2) {
+    await autres.nth(i).evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 60));
+    await repos();
+    await capturer(`${c + 1}-autres`);
+  }
 }
-console.log(format, JSON.stringify({
-  nomAvantMotDePasse: textes.nom.split(' ').some((m) => avant.toLowerCase().includes(m.toLowerCase())),
-  carte: await page.evaluate(() => { const g = window.__visite.rendu.getContext(); const e = g.getExtension('WEBGL_debug_renderer_info'); return e && g.getParameter(e.UNMASKED_RENDERER_WEBGL); }),
-  appelsEtTriangles: rendus,
-  debordement: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
-  erreurs: [...new Set(erreurs)],
-}, null, 1));
+for (let i = 0; i < 4; i++) {
+  await page.evaluate((i) => document.querySelectorAll('.ecran, .prenom')[i].scrollIntoView(), i);
+  await repos();
+  await capturer('fin');
+}
+await page.evaluate(() => scrollTo(0, 1e7));
+await repos();
+await capturer('derniere');
+console.log(format, JSON.stringify({ captures: n, debordement: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), erreurs: [...new Set(erreurs)] }));
 await navigateur.close();

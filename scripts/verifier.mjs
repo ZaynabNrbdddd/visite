@@ -15,8 +15,12 @@ ramasser(textes);
 for (const mot of textes.surnom.toLowerCase().split(/\s+/)) if (mot.length > 3) morceaux.add(mot);
 const motDePasse = (await readFile('prive/mot-de-passe.txt', 'utf8')).trim().toLowerCase();
 morceaux.add(motDePasse);
+morceaux.add(motDePasse.split(/\s+/).join('-')); // sa forme dans le lien d'invitation
 // Le numéro des salles n'est pas un secret
 for (const s of textes.salles) morceaux.delete(s.numero.toLowerCase());
+
+// Le décor fabriqué dans Blender : les seules images lisibles admises. Aucune ne contient de photo.
+const DECOR = /^(historique:)?(public|dist)\/decor\/(rideau|velours|papier|salle-haute|salle-large)\.webp$/;
 
 const fuites = new Set();
 const lus = new Set();
@@ -27,7 +31,7 @@ function examiner(nom, octets) {
   const lisible = texte.replace(/\\u([0-9a-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
   for (const m of morceaux) if (texte.includes(m) || lisible.includes(m)) fuites.add(`${nom} contient un texte privé de ${m.length} caractères`);
   const debut = octets.subarray(0, 12).toString('latin1');
-  if (/\.(png|jpe?g|webp|avif|heic)$/i.test(nom) || debut.slice(8) === 'WEBP' || debut.startsWith('\xff\xd8\xff') || debut.startsWith('\x89PNG')) fuites.add(`${nom} est une image en clair`);
+  if (!DECOR.test(nom) && (/\.(png|jpe?g|webp|avif|heic)$/i.test(nom) || debut.slice(8) === 'WEBP' || debut.startsWith('\xff\xd8\xff') || debut.startsWith('\x89PNG'))) fuites.add(`${nom} est une image en clair`);
   if (/(^|\/)(prive|captures|modeles-bruts)\/|(^|\/)(photos-|rapport-|inspirations)|\.zip$|\.env|prompt_musee|mot-de-passe/i.test(nom)) fuites.add(`${nom} ne doit pas être publié`);
 }
 

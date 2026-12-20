@@ -1,78 +1,49 @@
+// L'entrée. La clé est dans le lien d'invitation, après le # : cette partie de l'adresse n'est jamais envoyée à un serveur.
+// Elle ouvre le contenu directement, sans mot de passe à taper, et l'appareil s'en souvient ensuite.
 import { ouvrir, ouvrirDepuisMemoire } from './coffre.js';
-
-const invitation = document.querySelector('#invitation');
-const message = document.querySelector('#message');
-const bouton = invitation.querySelector('button');
-const chargement = document.querySelector('#chargement');
-const choix = document.querySelector('#choix');
-const retour = document.querySelector('#retour');
-let arreter;
+import { creerBillet } from './interface/billet.js';
+import { demarrer } from './site.js';
 
 history.scrollRestoration = 'manual';
+const entree = document.querySelector('#entree');
+const message = document.querySelector('#message');
+const retour = document.querySelector('#retour');
 
-function peutAfficherLa3D() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const essai = document.createElement('canvas').getContext('webgl2');
-  essai?.getExtension('WEBGL_lose_context')?.loseContext();
-  return Boolean(essai);
+async function ouvrirContenu() {
+  const gardee = await ouvrirDepuisMemoire();
+  if (gardee) return gardee;
+  const cle = decodeURIComponent(location.hash.slice(1)).replaceAll('-', ' ').trim();
+  return cle ? ouvrir(cle, true) : null;
 }
 
-// Après une première visite complète, elle choisit entre tout revoir et l'œuvre du jour
-function accueillir(contenu) {
-  invitation.hidden = true;
+async function entrer() {
+  const contenu = await ouvrirContenu();
+  if (!contenu) {
+    message.textContent = 'Ce lien est incomplet.';
+    return;
+  }
   document.title = contenu.textes.nom;
-  const dejaVue = localStorage.getItem('complete');
-  const enCours = Number(sessionStorage.getItem('avancee')) > 0.01;
-  if (!dejaVue || enCours) return entrer(contenu);
-  choix.hidden = false;
-  const aller = (options) => async () => {
-    choix.hidden = retour.hidden = true;
-    arreter?.();
-    arreter = null;
-    sessionStorage.removeItem('avancee');
+  const position = Number(sessionStorage.getItem('position'));
+  addEventListener('pagehide', () => sessionStorage.setItem('position', retour.hidden ? scrollY : 0));
+
+  const visiter = async (options) => {
+    document.querySelector('#page').classList.remove('ouverte');
     scrollTo(0, 0);
-    await entrer(contenu, options);
+    await demarrer(contenu, options);
     retour.hidden = !options.seulementLeJour;
   };
-  choix.querySelector('[value=visite]').onclick = retour.onclick = aller({});
-  choix.querySelector('[value=jour]').onclick = aller({ seulementLeJour: true });
+  const jour = () => visiter({ seulementLeJour: true, jour });
+  retour.onclick = () => visiter({ jour });
+
+  // Le billet se remplit pendant que l'accueil se prépare. Après un simple rechargement, le rideau s'ouvre sans attendre.
+  const billet = position > 0 ? null : await creerBillet(entree, contenu);
+  await demarrer(contenu, { jour, avancement: billet?.avancer });
+  scrollTo(0, position);
+  await billet?.valider();
+  entree.classList.add('ouvert');
+  const fini = () => entree.remove();
+  entree.querySelector('.rideau').addEventListener('transitionend', fini, { once: true });
+  setTimeout(fini, 3000);
 }
 
-async function entrer(contenu, options) {
-  chargement.hidden = false;
-  const avancer = (part) => chargement.style.setProperty('--part', part);
-  if (peutAfficherLa3D()) {
-    try {
-      // La 3D n'est téléchargée qu'après le mot de passe
-      const { demarrerVisite } = await import('./visite.js');
-      arreter = await demarrerVisite(contenu, avancer, options);
-      chargement.hidden = true;
-      return;
-    } catch (erreur) {
-      console.error('3D indisponible, version simple.', erreur);
-    }
-  }
-  const { demarrerSimple } = await import('./simple/simple.js');
-  arreter = await demarrerSimple(contenu, avancer, options);
-  chargement.hidden = true;
-}
-
-invitation.addEventListener('submit', async (evenement) => {
-  evenement.preventDefault();
-  bouton.disabled = true;
-  message.textContent = 'Vérification';
-  try {
-    const contenu = await ouvrir(invitation.mot.value, invitation.souvenir.checked);
-    if (contenu) return accueillir(contenu);
-    message.textContent = 'Mot de passe incorrect.';
-    invitation.mot.select();
-  } catch {
-    message.textContent = 'Connexion impossible. Réessayez.';
-  } finally {
-    bouton.disabled = false;
-  }
-});
-
-const contenu = await ouvrirDepuisMemoire();
-if (contenu) accueillir(contenu);
-else invitation.hidden = false;
+entrer().catch(() => { message.textContent = 'Connexion impossible. Réessayez.'; });

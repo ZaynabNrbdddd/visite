@@ -4,28 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0d0405">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#3a0508">
   <title>Invitation</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div id="voile" aria-hidden="true"></div>
-  <main id="visite"></main>
-  <form id="invitation" hidden>
-    <label for="mot">Mot de passe</label>
-    <input id="mot" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
-    <label class="souvenir"><input id="souvenir" type="checkbox"> Se souvenir de moi sur cet appareil</label>
-    <button>Entrer</button>
-    <p id="message" role="alert"></p>
-  </form>
-  <nav id="choix" hidden>
-    <button value="visite">Refaire la visite</button>
-    <button value="jour">L'œuvre du jour</button>
-  </nav>
+  <div id="entree">
+    <div class="rideau"></div>
+    <div class="rideau"></div>
+    <p id="message" role="status"></p>
+  </div>
   <button id="retour" hidden>Refaire la visite</button>
-  <div id="chargement" role="status" hidden><span>Chargement</span><i></i></div>
+  <main id="page" hidden></main>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

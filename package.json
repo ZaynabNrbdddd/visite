@@ -9,17 +9,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "verifier": "node scripts/verifier.mjs",
-    "essai-final": "node scripts/essai-final.mjs"
-  },
-  "dependencies": {
-    "gsap": "^3.15.1",
-    "three": "^0.187.0"
+    "essai-final": "node scripts/essai-final.mjs",
+    "lien": "node scripts/lien.mjs"
   },
   "devDependencies": {
-    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
     "@fontsource/instrument-sans": "^5.3.1",
     "@fontsource/pinyon-script": "^5.3.1",
-    "@gltf-transform/cli": "^4.5.1",
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "vite": "^8.4.4"

@@ -1,72 +1,180 @@
-@font-face { font-family: Bodoni; src: url('/polices/bodoni-moda-latin-400-normal.woff2'); font-display: swap; }
-@font-face { font-family: Bodoni; src: url('/polices/bodoni-moda-latin-400-italic.woff2'); font-style: italic; font-display: swap; }
+/* Bodoni variable : plus le texte est grand, plus ses traits deviennent fins */
+@font-face { font-family: Bodoni; src: url('/polices/bodoni-moda-latin-variable.woff2'); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: Sans; src: url('/polices/instrument-sans-latin-400-normal.woff2'); font-display: swap; }
 @font-face { font-family: Plume; src: url('/polices/pinyon-script-latin-400-normal.woff2'); font-display: swap; }
 
-:root { --nuit: #0d0405; --brun: #310e10; --rouge: #74070e; --vanille: #f4e3b2; --cendre: #947268; --or: #b08d57; --bord: max(22px, env(safe-area-inset-left)); }
+:root { --noir: #0f0a09; --bordeaux: #3a0508; --encre: #33090c; --creme: #f1eadf; --bord: max(24px, env(safe-area-inset-left)); --doux: cubic-bezier(.2, .7, .2, 1); }
 * { box-sizing: border-box; }
-html { background: var(--nuit); color: var(--vanille); font-family: Bodoni, Georgia, serif; -webkit-text-size-adjust: 100%; }
-body { margin: 0; overflow-x: hidden; }
+html { background: var(--bordeaux); color: var(--creme); font-family: Bodoni, Georgia, serif; font-optical-sizing: auto; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+body { margin: 0; }
 [hidden] { display: none !important; }
-#scene, #voile { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; }
-#scene { opacity: 0; }
-/* Le voile garde le texte lisible sur le décor */
-#voile { opacity: 0; background: linear-gradient(to top, rgb(13 4 5 / .96) 12%, rgb(13 4 5 / .78) 30%, transparent 48%); }
+button { color: inherit; background: none; border: 0; border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 5px; }
+h1, h2, p { margin: 0; font-weight: 400; }
+img { display: block; }
+.info { font: .82rem/1.5 Sans, sans-serif; }
+/* Le nom : la plume posée sur les capitales */
+.nom { display: grid; justify-items: center; line-height: 1; }
+.nom .plume { font: 1.02em/1 Plume, cursive; margin: 0 1.5em -.34em 0; position: relative; }
+.nom .capitales { font-size: 1.55em; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; font-variation-settings: 'opsz' 26; }
 
-#invitation { position: fixed; inset: 0; margin: auto; width: min(86vw, 380px); height: fit-content; padding: 44px 30px 34px; display: grid; gap: 18px; background: var(--brun); border: 1px solid var(--or); outline: 1px solid rgb(176 141 87 / .35); outline-offset: -9px; transition: opacity .8s; }
-#invitation > label:first-child { font-size: 1.5rem; text-align: center; }
-#invitation input[type=password] { width: 100%; padding: 12px 2px; font: 1.1rem Sans, sans-serif; text-align: center; color: var(--vanille); background: none; border: 0; border-bottom: 1px solid var(--or); border-radius: 0; }
-#invitation button { padding: 13px; font: 1.05rem Bodoni, serif; color: var(--vanille); background: var(--rouge); border: 0; cursor: pointer; }
-#invitation button:disabled { opacity: .55; }
-.souvenir { display: flex; align-items: center; gap: 10px; font: .86rem/1.4 Sans, sans-serif; }
-.souvenir input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--or); border-radius: 0; }
-.souvenir input:checked { background: var(--vanille); box-shadow: inset 0 0 0 4px var(--brun); }
-#choix { position: fixed; inset: 0; margin: auto; width: min(86vw, 380px); height: fit-content; display: grid; gap: 14px; }
-#choix button { padding: 26px; font: 1.45rem Bodoni, serif; color: var(--vanille); background: var(--brun); border: 1px solid var(--or); border-radius: 0; cursor: pointer; }
-#retour { position: fixed; z-index: 1; top: max(10px, env(safe-area-inset-top)); right: var(--bord); padding: 12px 0; font: .84rem Sans, sans-serif; color: var(--vanille); background: none; border: 0; cursor: pointer; }
-#message { min-height: 1.4em; margin: 0; font: .9rem/1.4 Sans, sans-serif; text-align: center; }
-:focus-visible { outline: 2px solid var(--vanille); outline-offset: 3px; }
+/* L'entrée : le rideau, et le billet devant */
+#entree { position: fixed; inset: 0; height: 100lvh; z-index: 10; overflow: hidden; display: grid; place-items: center; }
+.rideau { position: absolute; top: 0; bottom: 0; left: 0; width: 50.2%; background: var(--bordeaux) url('/decor/rideau.webp') right center / cover; transition: transform 2s cubic-bezier(.6, 0, .25, 1); transform-origin: left; }
+.rideau + .rideau { left: auto; right: 0; transform: scaleX(-1); transform-origin: center; }
+.ouvert .rideau { transform: translateX(-70%) scaleX(.3); }
+.ouvert .rideau + .rideau { transform: translateX(102%) scaleX(-.6); }
+.ouvert { pointer-events: none; }
+#message { position: relative; font: .95rem Sans, sans-serif; }
+.billet { position: absolute; top: calc(50svh - 240px); width: 236px; color: var(--creme); opacity: 0; transform: translateY(40px) rotate(-5deg); transition: opacity 1s, transform 1.4s var(--doux); filter: drop-shadow(0 18px 26px rgb(10 0 2 / .55)); }
+.billet.la { opacity: 1; transform: rotate(-2deg); }
+.corps, .talon { background: var(--noir); padding: 26px 22px; }
+/* Bord dentelé en haut, encoches rondes à la pliure */
+.corps { height: 336px; display: grid; justify-items: center; align-content: space-between; padding-bottom: 20px; mask: radial-gradient(circle at 5px 0, #0000 3.4px, #000 4px) 0 0 / 10px 100% intersect, radial-gradient(circle 9px at 0 100%, #0000 98%, #000) intersect, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000); }
+.medaillon { width: 132px; height: 186px; border-radius: 50%; object-fit: cover; object-position: 50% 45%; filter: grayscale(1) contrast(1.05); }
+.billet .nom { font-size: 1.7rem; }
+.talon { position: relative; height: 144px; display: grid; align-content: space-between; transform-origin: 0 0; transition: transform 1s cubic-bezier(.5, 0, .8, .5), opacity .7s .25s; mask: radial-gradient(circle 9px at 0 0, #0000 98%, #000) intersect, radial-gradient(circle 9px at 100% 0, #0000 98%, #000); }
+.talon::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; border-top: 2px dotted rgb(241 234 223 / .55); }
+.talon .info { font-size: .74rem; line-height: 1.35; text-wrap: balance; }
+.barres { position: relative; height: 34px; }
+.barres::before, .barres::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--creme) 0 2px, #0000 2px 4px, var(--creme) 4px 5px, #0000 5px 8px, var(--creme) 8px 11px, #0000 11px 13px, var(--creme) 13px 14px, #0000 14px 16px, var(--creme) 16px 18px, #0000 18px 21px, var(--creme) 21px 22px, #0000 22px 23px); }
+.barres::before { opacity: .2; }
+.barres::after { clip-path: inset(0 calc(100% - 100% * var(--part, 0)) 0 0); transition: clip-path 1.1s ease-out; }
+.dechire .talon { transform: translate(14px, 60vh) rotate(24deg); opacity: 0; }
+.dechire .corps { transform: translateY(-8px); opacity: 0; transition: transform .9s .3s, opacity .6s .4s; }
 
-#chargement { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; font-size: 1.1rem; text-align: center; }
-#chargement i { display: block; width: 150px; height: 1px; background: var(--or); transform: scaleX(var(--part, 0)); transition: transform .4s; }
+/* L'accueil : la salle, le portrait, le cordon */
+.accueil { height: 150lvh; background: var(--noir); }
+.salle { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+.mur { --r: calc(390 / 844); position: absolute; width: max(100%, 100lvh * var(--r)); aspect-ratio: var(--r); left: 50%; top: calc((100svh - max(100lvh, 100vw / var(--r))) * .3); transform-origin: 50% 46%; transform: translateX(-50%) scale(calc(1 + .32 * var(--pas, 0))); }
+.mur picture img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.toile { position: absolute; left: 20.4%; top: 32.95%; width: 59.2%; height: 26.3%; overflow: hidden; }
+.toile img { width: 100%; height: 100%; object-fit: cover; }
+/* La lumière de l'applique et l'ombre du cadre sur la photo */
+.toile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(255 226 190 / .14), rgb(40 4 6 / .3)); box-shadow: inset 0 5px 9px rgb(10 0 2 / .55), inset 4px 0 7px rgb(10 0 2 / .3); }
+.mur .nom { position: absolute; left: 0; right: 0; top: 7.5%; font-size: clamp(2.9rem, 14.5vw, 4.4rem); }
+.cartel { position: absolute; left: 50%; top: 65.2%; transform: translateX(-50%); width: max-content; padding: 11px 18px 12px; color: var(--encre); background: var(--creme) url('/decor/papier.webp') 0 0 / 400px; box-shadow: 0 1px 0 #fff inset, 0 3px 7px rgb(10 0 2 / .55); text-align: center; }
+.surnom { font: 1.75rem/1.1 Plume, cursive; }
+.cartel .info { font-size: .7rem; line-height: 1.45; }
+.choix { position: absolute; left: 0; right: 0; bottom: calc(100lvh - 100svh + 20px); display: flex; justify-content: center; gap: 14px; }
+.choix button { padding: 11px 16px; color: var(--encre); background: var(--creme); }
 
-.fixe { position: fixed; visibility: hidden; opacity: 0; margin: 0; }
-.titre { left: var(--bord); right: var(--bord); bottom: max(7svh, 36px); text-align: center; }
-.titre h1 { margin: 0; font-weight: 400; font-size: clamp(2.5rem, 12vw, 5.6rem); line-height: 1; letter-spacing: -.01em; }
-.titre p { margin: 12px 0 0; font: .95rem Sans, sans-serif; }
-.titre .surnom { margin: 10px 0 0; font: clamp(2rem, 9vw, 3.4rem)/1.1 Plume, cursive; color: #d9bd86; }
-.phrase { left: var(--bord); right: var(--bord); bottom: max(6svh, 34px); min-height: 25svh; max-width: 32em; font-size: clamp(1.22rem, 5.3vw, 1.62rem); line-height: 1.36; text-wrap: pretty; }
-/* La fin : une ligne à la fois, seule au-dessus de la bougie */
-.ligne { left: var(--bord); right: var(--bord); top: 36%; transform: translateY(-50%); margin: 0 auto; max-width: 19em; text-align: center; font-size: clamp(1.5rem, 6.6vw, 2.7rem); line-height: 1.5; text-wrap: balance; }
+/* Le plan du musée : une lettre par salle */
+.plan { color: var(--encre); background: var(--creme) url('/decor/papier.webp') 0 0 / 400px; padding: 110px var(--bord); }
+.plan button { width: 100%; display: grid; grid-template-columns: 1.5em 1fr; align-items: baseline; gap: .35em; padding: 15px 0; border-top: 1px solid rgb(51 9 12 / .28); font: clamp(1.4rem, 6.5vw, 4.2rem)/1.05 Bodoni, serif; letter-spacing: -.015em; text-align: left; }
+.plan button:last-child { border-bottom: 1px solid rgb(51 9 12 / .28); }
+.initiale { font-size: 1.75em; line-height: .9; font-variation-settings: 'opsz' 30; }
+
+#retour { position: absolute; z-index: 1; top: max(14px, env(safe-area-inset-top)); right: var(--bord); padding: 12px 0; font: .86rem Sans, sans-serif; }
+[data-fond=velours] { --fond: var(--bordeaux); --voile: rgb(58 5 8 / .12); }
+[data-fond=nuit] { --fond: #160506; --voile: rgb(15 6 6 / .72); }
+
+#page { opacity: 0; transition: opacity 1.4s; overflow-x: clip; background: var(--bordeaux); }
+#page.ouverte { opacity: 1; }
+html:has(.prenom) { background: var(--creme); }
+
+/* Le velours des tables. Ses bords se fondent dans la couleur unie : aucune couture entre deux écrans */
+.chapitre, .jour { background: var(--fond); }
+.scene, .table { background: linear-gradient(var(--fond), #0000 22%, #0000 78%, var(--fond)), linear-gradient(var(--voile), var(--voile)), url('/decor/velours.webp') center / cover; }
+
+/* La porte : la scène reste à l'écran pendant que l'on traverse la lettre */
+.porte { height: 300svh; }
+.scene { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.posee canvas { visibility: hidden; }
+.cadre { height: 100svh; display: grid; grid-template-rows: auto 1fr 54px; justify-items: center; align-items: center; }
+.cadre .tirage { --l: min(72vw, (100svh - 250px) * var(--ratio) * .92); }
+h2 { justify-self: start; padding: max(34px, env(safe-area-inset-top)) var(--bord) 0; font-size: clamp(2.5rem, 13vw, 8rem); line-height: .95; letter-spacing: -.03em; text-wrap: balance; }
+h2, .geste { opacity: 0; transition: opacity .7s; }
+.posee h2, .posee .geste { opacity: 1; }
+.scene:not(.posee) .tirage { visibility: hidden; }
+.geste { align-self: start; }
+.appris .geste { opacity: 0; }
+
+/* Un tirage : la photo devant, la phrase au dos */
+.tirage { position: relative; flex: none; width: var(--l); padding: 0; border: 0; background: none; font: inherit; color: var(--encre); perspective: 1400px; -webkit-tap-highlight-color: transparent; rotate: var(--angle); }
+.tirage > * { pointer-events: none; }
+.tirage.tourne { z-index: 2; }
+.carte, .recto { display: block; }
+.carte { position: relative; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 1s cubic-bezier(.3, .1, .2, 1); }
+.tourne .carte { transform: rotateY(180deg); }
+.recto, .verso { background: #faf6ee; box-shadow: 0 12px 30px rgb(13 4 5 / .42); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.recto { padding: 3.5% 3.5% 11%; transform: rotateY(0); }
+.recto img { width: 100%; height: auto; aspect-ratio: var(--ratio); background: #d9cfc0; }
+.table .film .recto { background: #14100f; }
+[data-fond=nuit] .table .film .recto { background: #faf6ee; }
+.verso { position: absolute; inset: 0; transform: rotateY(180deg); background: var(--creme) url('/decor/papier.webp') 0 0 / 400px; display: grid; align-items: center; padding: 8%; }
+.phrase { font: calc(var(--corps) * var(--l)) / 1.16 Plume, cursive; text-align: center; text-wrap: balance; }
+/* Tant qu'elle n'a pas compris le geste, la photo se soulève un instant */
+.posee .tirage:not(.tourne) .carte { animation: montrer 1.7s .7s ease-in-out; }
+.appris .carte { animation: none !important; }
+@keyframes montrer { 45% { transform: rotateY(-34deg); } }
+
+/* La table : les autres photos du chapitre */
+.table { display: flex; flex-direction: column; padding: 30px 5vw 130px; }
+.table .tirage { --l: 70vw; opacity: 0; translate: 0 40px; transition: opacity .9s, translate 1.1s var(--doux); }
+.table .tirage.vue { opacity: 1; translate: 0; }
+.table .tirage:nth-child(even) { align-self: flex-end; }
+.table .tirage:nth-child(odd) { align-self: flex-start; }
+.table .tirage + .tirage { margin-top: -14px; }
+.jour { min-height: 100svh; padding-block: 70px; align-items: center; justify-content: center; }
+.jour .tirage { --l: min(78vw, (100svh - 150px) * var(--ratio) * .88); align-self: center !important; }
+
+/* Fin */
+.ecran { min-height: 100svh; display: grid; place-content: center; padding: 0 var(--bord); background: var(--noir); }
+.ligne { opacity: 0; transform: translateY(14px); transition: opacity 1.4s .15s, transform 1.6s .15s var(--doux); max-width: 13em; font-size: clamp(2.1rem, 9.4vw, 5rem); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+.ligne.vue { opacity: 1; transform: none; }
 .place { display: inline-grid; align-items: baseline; justify-items: center; width: 1.75em; }
 .place > * { grid-area: 1 / 1; }
-.nouveau { width: 1.75em; overflow: visible; font-family: Plume, cursive; fill: #d9b872; }
-.derniere { left: var(--bord); right: var(--bord); bottom: max(5svh, 28px); text-align: center; font: .78rem/1.5 Sans, sans-serif; text-wrap: balance; }
-.coin { top: max(20px, env(safe-area-inset-top)); display: flex; justify-content: space-between; left: var(--bord); right: var(--bord); font: .84rem Sans, sans-serif; }
-.date { top: max(20px, env(safe-area-inset-top)); left: var(--bord); font: .84rem Sans, sans-serif; }
+.ancien { transition: opacity 1.2s 2.4s; }
+.ecrite .ancien { opacity: 0; }
+.nouveau { width: 1.75em; overflow: visible; font-family: Plume, cursive; fill: var(--creme); }
+.nouveau path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+.ecrite .nouveau path { stroke-dashoffset: 0; opacity: 1; }
+.prenom, .derniere { color: var(--encre); background: var(--creme) url('/decor/papier.webp') 0 0 / 400px; }
+.prenom { position: relative; height: 100svh; }
+.prenom canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.prenom button { position: absolute; padding: 0; }
+.derniere { padding: 10px var(--bord) max(44px, env(safe-area-inset-bottom)); text-wrap: balance; }
 
-@media (min-aspect-ratio: 9/10) {
-  #voile { background: linear-gradient(to left, rgb(13 4 5 / .94) 22%, rgb(13 4 5 / .72) 42%, transparent 60%); }
-  .phrase { left: auto; right: 7vw; bottom: auto; top: 50%; width: 35vw; min-height: 0; transform: translateY(-50%); font-size: clamp(1.1rem, min(2.35vw, 5.4vh), 2.3rem); }
-  .titre h1 { font-size: clamp(2rem, min(7vw, 13vh), 6rem); }
-  .titre .surnom { font-size: clamp(1.5rem, min(4vw, 8vh), 3.4rem); }
-  .titre { left: auto; right: 7vw; width: 40vw; top: 50%; bottom: auto; transform: translateY(-50%); }
+/* Tablette debout : le haut du mur est recadré, le nom descend un peu */
+@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 5/4) { .mur .nom { top: 14.8%; } }
+
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  :root { --bord: max(4vw, env(safe-area-inset-left)); }
+  .cadre { grid-template: '. .' 1fr 'titre photo' auto '. geste' 1fr / 1fr 1fr; }
+  h2 { grid-area: titre; padding: 0 0 0 var(--bord); font-size: min(8vw, 17svh); }
+  .cadre .tirage { grid-area: photo; --l: min(36vw, 82svh * var(--ratio) * .88); }
+  .geste { grid-area: geste; align-self: center; }
+  .mur { --r: 1.6; top: calc((100svh - max(100lvh, 100vw / var(--r))) * .45); left: calc((100% - max(100%, 100lvh * var(--r))) * .2); transform-origin: 70% 45%; transform: scale(calc(1 + .32 * var(--pas, 0))); }
+  .toile { left: 59.02%; top: 27.98%; width: 22.02%; height: 34.02%; }
+  .mur .nom { left: 5.5%; right: auto; top: 27%; font-size: 7.6vw; }
+  .cartel { left: 5.9%; top: 56%; transform: none; text-align: left; }
+  .surnom { font-size: 2.2rem; }
+  .cartel .info { font-size: .8rem; }
+  .plan { padding-block: 18svh; }
+  .plan button { padding: 2.2svh 0; }
+  .table { flex-flow: row wrap; justify-content: center; align-items: center; gap: 6svh 5vw; padding: 8svh var(--bord) 22svh; }
+  .table .tirage { --l: min(25vw, 76svh * var(--ratio) * .88); }
+  .table .tirage:nth-child(n) { align-self: center; margin: 0; }
+  .table .tirage:nth-child(even) { margin-top: 12svh; }
+  .jour { padding-block: 0; }
+  .jour .tirage:nth-child(n) { --l: min(36vw, 82svh * var(--ratio) * .88); margin: 0; }
 }
 
-/* Version simple : les mêmes textes et photos, l'un après l'autre, en fondu */
-.simple #scene, .simple #voile { display: none; }
-.simple .fixe { position: static; visibility: visible; opacity: 1; transform: none; width: auto; min-height: 0; max-width: 32em; }
-.simple .etape { min-height: 100svh; padding: 9svh var(--bord); display: grid; place-content: center; justify-items: center; gap: 26px; opacity: 0; transition: opacity 1.4s; }
-.simple .etape.vue { opacity: 1; }
-.simple .etape img { max-width: 100%; max-height: 58svh; border: 5px solid #6f5833; }
-.simple .coin { gap: 24px; }
-.simple .etape img { width: auto; height: auto; }
-.simple .ligne { max-width: 19em; }
-.simple .ancien { transition: opacity 1.4s 2.2s; }
-.simple .nouveau { opacity: 0; transition: opacity 1.8s 3.4s; }
-.simple .nouveau path { stroke-dasharray: none; }
-.simple .vue .ancien { opacity: 0; }
-.simple .vue .nouveau { opacity: 1; }
-.simple .cadres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: min(88vw, 560px); }
-.simple .etape .cadres img { width: 100%; height: 100%; max-height: none; aspect-ratio: 1; object-fit: cover; border-width: 2px; }
-.simple .etape .cadres .grand { grid-area: 2 / 2 / span 2 / span 2; border-width: 4px; }
+/* Si l'appareil demande moins de mouvement : de simples fondus */
+@media (prefers-reduced-motion: reduce) {
+  .table .tirage, .ligne { translate: none; transform: none; }
+  .salle { --pas: 0 !important; }
+  .rideau { transition: opacity 1s !important; }
+  .ouvert .rideau { transform: none; opacity: 0; }
+  .ouvert .rideau + .rideau { transform: scaleX(-1); }
+  .carte { transition: none; animation: none !important; }
+  .nouveau { opacity: 0; transition: opacity 1.4s 3.6s; }
+  .ecrite .nouveau { opacity: 1; }
+  .nouveau path { stroke-dashoffset: 0; opacity: 1; transition: none !important; }
+}
+
+/* Le billet suit la taille de l'écran */
+@media (min-width: 700px) and (min-height: 760px) { .billet { scale: 1.4; } }
+@media (max-height: 520px) { .billet { scale: .74; } }
